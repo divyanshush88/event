@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Management - EventFlow</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800 antialiased">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <a href="index.html" class="text-2xl font-bold text-blue-600">EventFlow</a>
+
+                <!-- Navigation -->
+                <div class="flex space-x-4">
+                    <a href="dashboard.html" class="px-4 py-2 bg-gray-600 text-white rounded-lg font-medium hover:bg-gray-700 transition duration-300">
+                        Dashboard
+                    </a>
+                    <a href="customers.html" class="px-4 py-2 bg-gray-600 text-white rounded-lg font-medium hover:bg-gray-700 transition duration-300">
+                        Customers
+                    </a>
+                    <a href="events.html" class="px-4 py-2 bg-gray-600 text-white rounded-lg font-medium hover:bg-gray-700 transition duration-300">
+                        Events
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <h1 class="text-4xl font-extrabold text-gray-900 mb-8">Staff Management</h1>
+
+        <!-- Statistics Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Total Staff</h3>
+                <p class="text-3xl font-bold text-blue-600" id="total-staff">0</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Active Events</h3>
+                <p class="text-3xl font-bold text-green-600" id="active-events">0</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Avg Events/Staff</h3>
+                <p class="text-3xl font-bold text-purple-600" id="avg-events">0</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Revenue Generated</h3>
+                <p class="text-3xl font-bold text-indigo-600" id="revenue-generated">$0</p>
+            </div>
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label for="search-input" class="block text-sm font-medium text-gray-700">Search</label>
+                    <input type="text" id="search-input" placeholder="Search by name or email" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                    <label for="department-filter" class="block text-sm font-medium text-gray-700">Department</label>
+                    <select id="department-filter" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All Departments</option>
+                        <option>Management</option>
+                        <option>Operations</option>
+                        <option>Planning</option>
+                        <option>Corporate</option>
+                        <option>Private Events</option>
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <button id="add-staff" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">Add Staff</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Staff Table -->
+        <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+            <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
+                <h2 class="text-xl font-semibold text-gray-900">Staff Members</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200" id="staff-table">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Active Events</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Revenue</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200" id="staff-body">
+                        <!-- Staff will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Staff Assignment Section -->
+        <div class="bg-white shadow-lg rounded-lg overflow-hidden mt-8">
+            <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
+                <h2 class="text-xl font-semibold text-gray-900">Staff Assignment</h2>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="assign-staff-select" class="block text-sm font-medium text-gray-700">Select Staff</label>
+                        <select id="assign-staff-select" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">Choose Staff</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="assign-event-select" class="block text-sm font-medium text-gray-700">Select Event/Inquiry</label>
+                        <select id="assign-event-select" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">Choose Event/Inquiry</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <button id="assign-staff-btn" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">Assign Staff</button>
+                </div>
+                <div id="assignment-message" class="mt-4 hidden p-3 rounded-md"></div>
+            </div>
+        </div>
+
+        <!-- No Staff Message -->
+        <div id="no-staff" class="hidden text-center py-12">
+            <p class="text-gray-500 text-lg">No staff members yet. Add your first staff member!</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p>&copy; 2025 EventFlow. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Add/Edit Staff Modal -->
+    <div id="staff-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <h3 class="text-lg font-medium text-gray-900 mb-4" id="modal-title">Add Staff Member</h3>
+                <form id="staff-form">
+                    <input type="hidden" id="staff-id">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label for="staff-name" class="block text-sm font-medium text-gray-700">Name</label>
+                            <input type="text" id="staff-name" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                        <div>
+                            <label for="staff-role" class="block text-sm font-medium text-gray-700">Role</label>
+                            <input type="text" id="staff-role" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label for="staff-email" class="block text-sm font-medium text-gray-700">Email</label>
+                            <input type="email" id="staff-email" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                        <div>
+                            <label for="staff-phone" class="block text-sm font-medium text-gray-700">Phone</label>
+                            <input type="tel" id="staff-phone" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="staff-department" class="block text-sm font-medium text-gray-700">Department</label>
+                        <select id="staff-department" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            <option>Management</option>
+                            <option>Operations</option>
+                            <option>Planning</option>
+                            <option>Corporate</option>
+                            <option>Private Events</option>
+                        </select>
+                    </div>
+                    <div class="flex justify-end space-x-4">
+                        <button type="button" id="cancel-staff" class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400">Cancel</button>
+                        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const staffBody = document.getElementById('staff-body');
+            const noStaff = document.getElementById('no-staff');
+            const staffModal = document.getElementById('staff-modal');
+            const staffForm = document.getElementById('staff-form');
+            const cancelStaff = document.getElementById('cancel-staff');
+            const addStaffBtn = document.getElementById('add-staff');
+            const searchInput = document.getElementById('search-input');
+            const departmentFilter = document.getElementById('department-filter');
+
+            // Statistics elements
+            const totalStaffEl = document.getElementById('total-staff');
+            const activeEventsEl = document.getElementById('active-events');
+            const avgEventsEl = document.getElementById('avg-events');
+            const revenueGeneratedEl = document.getElementById('revenue-generated');
+
+            // Load staff from localStorage
+            function loadStaff(filterStaff = null) {
+                const allStaff = JSON.parse(localStorage.getItem('staff')) || [];
+                const events = JSON.parse(localStorage.getItem('events')) || [];
+                const staff = filterStaff || allStaff;
+                staffBody.innerHTML = '';
+
+                if (staff.length === 0) {
+                    noStaff.classList.remove('hidden');
+                    return;
+                }
+
+                noStaff.classList.add('hidden');
+
+                staff.forEach(member => {
+                    // Calculate staff stats
+                    const memberEvents = events.filter(e => e.staffId === member.id);
+                    const activeEventsCount = memberEvents.filter(e => e.status === 'In Progress' || e.status === 'Planning').length;
+                    const revenue = memberEvents.reduce((sum, event) => sum + (event.budget || 0), 0);
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${member.name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${member.role}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${member.email}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${member.phone || 'N/A'}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${member.department}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${activeEventsCount}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">$${revenue.toFixed(2)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <button class="text-blue-600 hover:text-blue-900 edit-staff" data-id="${member.id}">Edit</button>
+                            <button class="ml-4 text-green-600 hover:text-green-900 contact-staff" data-email="${member.email}">Contact</button>
+                            <button class="ml-4 text-red-600 hover:text-red-900 delete-staff" data-id="${member.id}">Delete</button>
+                        </td>
+                    `;
+                    staffBody.appendChild(row);
+                });
+
+                // Add event listeners for edit, contact, and delete buttons
+                document.querySelectorAll('.edit-staff').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = parseInt(e.target.dataset.id);
+                        openStaffModal(id);
+                    });
+                });
+
+                document.querySelectorAll('.contact-staff').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const email = e.target.dataset.email;
+                        contactStaff(email);
+                    });
+                });
+
+                document.querySelectorAll('.delete-staff').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = parseInt(e.target.dataset.id);
+                        deleteStaff(id);
+                    });
+                });
+
+                // Update statistics
+                updateStatistics(allStaff, events);
+            }
+
+            // Open staff modal
+            function openStaffModal(id = null) {
+                if (id) {
+                    const staff = JSON.parse(localStorage.getItem('staff')) || [];
+                    const member = staff.find(s => s.id === id);
+
+                    if (member) {
+                        document.getElementById('staff-id').value = member.id;
+                        document.getElementById('staff-name').value = member.name;
+                        document.getElementById('staff-role').value = member.role;
+                        document.getElementById('staff-email').value = member.email;
+                        document.getElementById('staff-phone').value = member.phone || '';
+                        document.getElementById('staff-department').value = member.department;
+                        document.getElementById('modal-title').textContent = 'Edit Staff Member';
+                    }
+                } else {
+                    document.getElementById('staff-id').value = '';
+                    document.getElementById('staff-name').value = '';
+                    document.getElementById('staff-role').value = '';
+                    document.getElementById('staff-email').value = '';
+                    document.getElementById('staff-phone').value = '';
+                    document.getElementById('staff-department').value = 'Management';
+                    document.getElementById('modal-title').textContent = 'Add Staff Member';
+                }
+
+                staffModal.classList.remove('hidden');
+            }
+
+            // Close staff modal
+            function closeStaffModal() {
+                staffModal.classList.add('hidden');
+            }
+
+            // Delete staff
+            function deleteStaff(id) {
+                if (confirm('Are you sure you want to delete this staff member? This will also remove associated events and inquiries.')) {
+                    let staff = JSON.parse(localStorage.getItem('staff')) || [];
+                    let events = JSON.parse(localStorage.getItem('events')) || [];
+                    let inquiries = JSON.parse(localStorage.getItem('eventInquiries')) || [];
+
+                    staff = staff.filter(s => s.id !== id);
+                    events = events.filter(e => e.staffId !== id);
+                    inquiries = inquiries.filter(i => i.staffId !== id);
+
+                    localStorage.setItem('staff', JSON.stringify(staff));
+                    localStorage.setItem('events', JSON.stringify(events));
+                    localStorage.setItem('eventInquiries', JSON.stringify(inquiries));
+                    loadStaff();
+                }
+            }
+
+            // Staff form submission
+            staffForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const id = document.getElementById('staff-id').value;
+                let staff = JSON.parse(localStorage.getItem('staff')) || [];
+
+                const staffData = {
+                    name: document.getElementById('staff-name').value,
+                    role: document.getElementById('staff-role').value,
+                    email: document.getElementById('staff-email').value,
+                    phone: document.getElementById('staff-phone').value,
+                    department: document.getElementById('staff-department').value
+                };
+
+                if (id) {
+                    // Update existing staff
+                    const index = staff.findIndex(s => s.id === parseInt(id));
+                    if (index !== -1) {
+                        staff[index] = { ...staff[index], ...staffData };
+                    }
+                } else {
+                    // Add new staff
+                    const newId = staff.length > 0 ? Math.max(...staff.map(s => s.id)) + 1 : 1;
+                    staff.push({ id: newId, ...staffData });
+                }
+
+                localStorage.setItem('staff', JSON.stringify(staff));
+                loadStaff();
+                closeStaffModal();
+            });
+
+            // Cancel staff edit
+            cancelStaff.addEventListener('click', closeStaffModal);
+
+            // Add staff button
+            addStaffBtn.addEventListener('click', () => openStaffModal());
+
+            // Contact staff function
+            function contactStaff(email) {
+                const subject = encodeURIComponent('EventFlow - Staff Update');
+                const body = encodeURIComponent(`Dear Team Member,
+
+This is an update regarding your assignments and upcoming events.
+
+Best regards,
+EventFlow Management`);
+
+                const mailtoLink = `mailto:${email}?subject=${subject}&body=${body}`;
+                window.open(mailtoLink, '_blank');
+            }
+
+            // Update statistics
+            function updateStatistics(staff, events) {
+                const total = staff.length;
+                const activeEvents = events.filter(e => e.status === 'In Progress' || e.status === 'Planning').length;
+                const avgEvents = total > 0 ? (activeEvents / total).toFixed(1) : 0;
+                const totalRevenue = events.reduce((sum, event) => sum + (event.budget || 0), 0);
+
+                totalStaffEl.textContent = total;
+                activeEventsEl.textContent = activeEvents;
+                avgEventsEl.textContent = avgEvents;
+                revenueGeneratedEl.textContent = `$${totalRevenue.toFixed(2)}`;
+            }
+
+            // Filter staff
+            function filterStaff() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const departmentValue = departmentFilter.value;
+
+                const allStaff = JSON.parse(localStorage.getItem('staff')) || [];
+                const filtered = allStaff.filter(member => {
+                    const matchesSearch = member.name.toLowerCase().includes(searchTerm) ||
+                                         member.email.toLowerCase().includes(searchTerm);
+                    const matchesDepartment = !departmentValue || member.department === departmentValue;
+
+                    return matchesSearch && matchesDepartment;
+                });
+
+                loadStaff(filtered);
+            }
+
+            // Staff assignment elements
+            const assignStaffSelect = document.getElementById('assign-staff-select');
+            const assignEventSelect = document.getElementById('assign-event-select');
+            const assignStaffBtn = document.getElementById('assign-staff-btn');
+            const assignmentMessage = document.getElementById('assignment-message');
+
+            // Load assignment options
+            function loadAssignmentOptions() {
+                const staff = JSON.parse(localStorage.getItem('staff')) || [];
+                const events = JSON.parse(localStorage.getItem('events')) || [];
+                const inquiries = JSON.parse(localStorage.getItem('eventInquiries')) || [];
+
+                // Populate staff select
+                assignStaffSelect.innerHTML = '<option value="">Choose Staff</option>';
+                staff.forEach(member => {
+                    const option = document.createElement('option');
+                    option.value = member.id;
+                    option.textContent = `${member.name} (${member.department})`;
+                    assignStaffSelect.appendChild(option);
+                });
+
+                // Populate event/inquiry select
+                assignEventSelect.innerHTML = '<option value="">Choose Event/Inquiry</option>';
+
+                // Add events
+                events.forEach(event => {
+                    const option = document.createElement('option');
+                    option.value = `event-${event.id}`;
+                    option.textContent = `Event: ${event.name} (${event.status})`;
+                    assignEventSelect.appendChild(option);
+                });
+
+                // Add inquiries
+                inquiries.forEach(inquiry => {
+                    const option = document.createElement('option');
+                    option.value = `inquiry-${inquiry.id}`;
+                    option.textContent = `Inquiry: ${inquiry.name} - ${inquiry.eventType} (${inquiry.status})`;
+                    assignEventSelect.appendChild(option);
+                });
+
+                // Enable/disable assign button
+                assignStaffBtn.disabled = staff.length === 0 || (events.length === 0 && inquiries.length === 0);
+            }
+
+            // Assign staff to event/inquiry
+            function assignStaff() {
+                const staffId = parseInt(assignStaffSelect.value);
+                const assignmentValue = assignEventSelect.value;
+
+                if (!staffId || !assignmentValue) {
+                    showAssignmentMessage('Please select both staff and event/inquiry.', 'error');
+                    return;
+                }
+
+                const [type, id] = assignmentValue.split('-');
+                const numericId = parseInt(id);
+
+                if (type === 'event') {
+                    // Assign to event
+                    let events = JSON.parse(localStorage.getItem('events')) || [];
+                    const eventIndex = events.findIndex(e => e.id === numericId);
+                    if (eventIndex !== -1) {
+                        events[eventIndex].staffId = staffId;
+                        localStorage.setItem('events', JSON.stringify(events));
+                        showAssignmentMessage('Staff assigned to event successfully!', 'success');
+                    }
+                } else if (type === 'inquiry') {
+                    // Assign to inquiry
+                    let inquiries = JSON.parse(localStorage.getItem('eventInquiries')) || [];
+                    const inquiryIndex = inquiries.findIndex(i => i.id === numericId);
+                    if (inquiryIndex !== -1) {
+                        inquiries[inquiryIndex].staffId = staffId;
+                        localStorage.setItem('eventInquiries', JSON.stringify(inquiries));
+                        showAssignmentMessage('Staff assigned to inquiry successfully!', 'success');
+                    }
+                }
+
+                // Reset selects and reload data
+                assignStaffSelect.value = '';
+                assignEventSelect.value = '';
+                loadStaff();
+                loadAssignmentOptions();
+            }
+
+            // Show assignment message
+            function showAssignmentMessage(message, type) {
+                assignmentMessage.textContent = message;
+                assignmentMessage.className = `mt-4 p-3 rounded-md ${type === 'success' ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800'}`;
+                assignmentMessage.classList.remove('hidden');
+
+                // Hide message after 3 seconds
+                setTimeout(() => {
+                    assignmentMessage.classList.add('hidden');
+                }, 3000);
+            }
+
+            // Event listeners
+            searchInput.addEventListener('input', filterStaff);
+            departmentFilter.addEventListener('change', filterStaff);
+            assignStaffBtn.addEventListener('click', assignStaff);
+
+            // Initial load
+            loadStaff();
+            loadAssignmentOptions();
+        });
+    </script>
+
+</body>
+</html>

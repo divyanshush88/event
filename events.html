@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events Management - EventFlow</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800 antialiased">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <a href="index.html" class="text-2xl font-bold text-blue-600">EventFlow</a>
+
+                <!-- Navigation -->
+                <div class="flex space-x-4">
+                    <a href="dashboard.html" class="px-4 py-2 bg-gray-600 text-white rounded-lg font-medium hover:bg-gray-700 transition duration-300">
+                        Dashboard
+                    </a>
+                    <a href="customers.html" class="px-4 py-2 bg-gray-600 text-white rounded-lg font-medium hover:bg-gray-700 transition duration-300">
+                        Customers
+                    </a>
+                    <a href="staff.html" class="px-4 py-2 bg-gray-600 text-white rounded-lg font-medium hover:bg-gray-700 transition duration-300">
+                        Staff
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <h1 class="text-4xl font-extrabold text-gray-900 mb-8">Events Management</h1>
+
+        <!-- Statistics Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Total Events</h3>
+                <p class="text-3xl font-bold text-blue-600" id="total-events">0</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Upcoming Events</h3>
+                <p class="text-3xl font-bold text-green-600" id="upcoming-events">0</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Total Revenue</h3>
+                <p class="text-3xl font-bold text-purple-600" id="total-revenue">0</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Avg Budget</h3>
+                <p class="text-3xl font-bold text-indigo-600" id="avg-budget">$0</p>
+            </div>
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label for="search-input" class="block text-sm font-medium text-gray-700">Search</label>
+                    <input type="text" id="search-input" placeholder="Search by name or location" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                    <label for="status-filter" class="block text-sm font-medium text-gray-700">Status</label>
+                    <select id="status-filter" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All Statuses</option>
+                        <option>Planning</option>
+                        <option>In Progress</option>
+                        <option>Completed</option>
+                        <option>Cancelled</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="type-filter" class="block text-sm font-medium text-gray-700">Type</label>
+                    <select id="type-filter" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All Types</option>
+                        <option>Corporate</option>
+                        <option>Wedding</option>
+                        <option>Private Party</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <button id="add-event" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">Add Event</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Events Table -->
+        <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+            <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
+                <h2 class="text-xl font-semibold text-gray-900">Events</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200" id="events-table">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Budget</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Staff</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200" id="events-body">
+                        <!-- Events will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- No Events Message -->
+        <div id="no-events" class="hidden text-center py-12">
+            <p class="text-gray-500 text-lg">No events yet. Add your first event!</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p>&copy; 2025 EventFlow. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Add/Edit Event Modal -->
+    <div id="event-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <h3 class="text-lg font-medium text-gray-900 mb-4" id="modal-title">Add Event</h3>
+                <form id="event-form">
+                    <input type="hidden" id="event-id">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label for="event-name" class="block text-sm font-medium text-gray-700">Event Name</label>
+                            <input type="text" id="event-name" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                        <div>
+                            <label for="event-type" class="block text-sm font-medium text-gray-700">Event Type</label>
+                            <select id="event-type" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                                <option>Corporate</option>
+                                <option>Wedding</option>
+                                <option>Private Party</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label for="event-date" class="block text-sm font-medium text-gray-700">Event Date</label>
+                            <input type="date" id="event-date" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                        <div>
+                            <label for="event-location" class="block text-sm font-medium text-gray-700">Location</label>
+                            <input type="text" id="event-location" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label for="event-budget" class="block text-sm font-medium text-gray-700">Budget</label>
+                            <input type="number" id="event-budget" step="0.01" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                        <div>
+                            <label for="event-status" class="block text-sm font-medium text-gray-700">Status</label>
+                            <select id="event-status" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                <option>Planning</option>
+                                <option>In Progress</option>
+                                <option>Completed</option>
+                                <option>Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label for="event-customer" class="block text-sm font-medium text-gray-700">Customer</label>
+                            <select id="event-customer" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Select Customer</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="event-staff" class="block text-sm font-medium text-gray-700">Assigned Staff</label>
+                            <select id="event-staff" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Select Staff</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-4">
+                        <button type="button" id="cancel-event" class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400">Cancel</button>
+                        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const eventsBody = document.getElementById('events-body');
+            const noEvents = document.getElementById('no-events');
+            const eventModal = document.getElementById('event-modal');
+            const eventForm = document.getElementById('event-form');
+            const cancelEvent = document.getElementById('cancel-event');
+            const addEventBtn = document.getElementById('add-event');
+            const searchInput = document.getElementById('search-input');
+            const statusFilter = document.getElementById('status-filter');
+            const typeFilter = document.getElementById('type-filter');
+
+            // Statistics elements
+            const totalEventsEl = document.getElementById('total-events');
+            const upcomingEventsEl = document.getElementById('upcoming-events');
+            const totalRevenueEl = document.getElementById('total-revenue');
+            const avgBudgetEl = document.getElementById('avg-budget');
+
+            // Load events from localStorage
+            function loadEvents(filterEvents = null) {
+                const allEvents = JSON.parse(localStorage.getItem('events')) || [];
+                const customers = JSON.parse(localStorage.getItem('customers')) || [];
+                const staff = JSON.parse(localStorage.getItem('staff')) || [];
+                const events = filterEvents || allEvents;
+                eventsBody.innerHTML = '';
+
+                if (events.length === 0) {
+                    noEvents.classList.remove('hidden');
+                    return;
+                }
+
+                noEvents.classList.add('hidden');
+
+                events.forEach(event => {
+                    const customer = customers.find(c => c.id === event.customerId);
+                    const assignedStaff = staff.find(s => s.id === event.staffId);
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${event.name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${event.type}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${new Date(event.date).toLocaleDateString()}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${event.location}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">$${event.budget.toFixed(2)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusClass(event.status)}">
+                                ${event.status}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <a href="customers.html?id=${event.customerId}" class="text-blue-600 hover:underline">${customer ? customer.name : 'Unassigned'}</a>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <a href="staff.html?id=${event.staffId}" class="text-blue-600 hover:underline">${assignedStaff ? assignedStaff.name : 'Unassigned'}</a>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <button class="text-blue-600 hover:text-blue-900 edit-event" data-id="${event.id}">Edit</button>
+                            <button class="ml-4 text-red-600 hover:text-red-900 delete-event" data-id="${event.id}">Delete</button>
+                        </td>
+                    `;
+                    eventsBody.appendChild(row);
+                });
+
+                // Add event listeners for edit and delete buttons
+                document.querySelectorAll('.edit-event').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = parseInt(e.target.dataset.id);
+                        openEventModal(id);
+                    });
+                });
+
+                document.querySelectorAll('.delete-event').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = parseInt(e.target.dataset.id);
+                        deleteEvent(id);
+                    });
+                });
+
+                // Update statistics
+                updateStatistics(allEvents);
+            }
+
+            // Get status class for styling
+            function getStatusClass(status) {
+                switch (status) {
+                    case 'Planning': return 'bg-yellow-100 text-yellow-800';
+                    case 'In Progress': return 'bg-blue-100 text-blue-800';
+                    case 'Completed': return 'bg-green-100 text-green-800';
+                    case 'Cancelled': return 'bg-red-100 text-red-800';
+                    default: return 'bg-gray-100 text-gray-800';
+                }
+            }
+
+            // Open event modal
+            function openEventModal(id = null) {
+                // Populate customer and staff dropdowns
+                populateDropdowns();
+
+                if (id) {
+                    const events = JSON.parse(localStorage.getItem('events')) || [];
+                    const event = events.find(e => e.id === id);
+
+                    if (event) {
+                        document.getElementById('event-id').value = event.id;
+                        document.getElementById('event-name').value = event.name;
+                        document.getElementById('event-type').value = event.type;
+                        document.getElementById('event-date').value = event.date;
+                        document.getElementById('event-location').value = event.location;
+                        document.getElementById('event-budget').value = event.budget;
+                        document.getElementById('event-status').value = event.status;
+                        document.getElementById('event-customer').value = event.customerId || '';
+                        document.getElementById('event-staff').value = event.staffId || '';
+                        document.getElementById('modal-title').textContent = 'Edit Event';
+                    }
+                } else {
+                    document.getElementById('event-id').value = '';
+                    document.getElementById('event-name').value = '';
+                    document.getElementById('event-type').value = 'Corporate';
+                    document.getElementById('event-date').value = '';
+                    document.getElementById('event-location').value = '';
+                    document.getElementById('event-budget').value = '';
+                    document.getElementById('event-status').value = 'Planning';
+                    document.getElementById('event-customer').value = '';
+                    document.getElementById('event-staff').value = '';
+                    document.getElementById('modal-title').textContent = 'Add Event';
+                }
+
+                eventModal.classList.remove('hidden');
+            }
+
+            // Populate customer and staff dropdowns
+            function populateDropdowns() {
+                const customers = JSON.parse(localStorage.getItem('customers')) || [];
+                const staff = JSON.parse(localStorage.getItem('staff')) || [];
+
+                const customerSelect = document.getElementById('event-customer');
+                const staffSelect = document.getElementById('event-staff');
+
+                // Clear existing options except the first one
+                customerSelect.innerHTML = '<option value="">Select Customer</option>';
+                staffSelect.innerHTML = '<option value="">Select Staff</option>';
+
+                customers.forEach(customer => {
+                    const option = document.createElement('option');
+                    option.value = customer.id;
+                    option.textContent = customer.name;
+                    customerSelect.appendChild(option);
+                });
+
+                staff.forEach(member => {
+                    const option = document.createElement('option');
+                    option.value = member.id;
+                    option.textContent = member.name;
+                    staffSelect.appendChild(option);
+                });
+            }
+
+            // Close event modal
+            function closeEventModal() {
+                eventModal.classList.add('hidden');
+            }
+
+            // Delete event
+            function deleteEvent(id) {
+                if (confirm('Are you sure you want to delete this event?')) {
+                    let events = JSON.parse(localStorage.getItem('events')) || [];
+                    events = events.filter(e => e.id !== id);
+                    localStorage.setItem('events', JSON.stringify(events));
+                    loadEvents();
+                }
+            }
+
+            // Event form submission
+            eventForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const id = document.getElementById('event-id').value;
+                let events = JSON.parse(localStorage.getItem('events')) || [];
+
+                const eventData = {
+                    name: document.getElementById('event-name').value,
+                    type: document.getElementById('event-type').value,
+                    date: document.getElementById('event-date').value,
+                    location: document.getElementById('event-location').value,
+                    budget: parseFloat(document.getElementById('event-budget').value),
+                    status: document.getElementById('event-status').value,
+                    customerId: parseInt(document.getElementById('event-customer').value) || null,
+                    staffId: parseInt(document.getElementById('event-staff').value) || null
+                };
+
+                if (id) {
+                    // Update existing event
+                    const index = events.findIndex(e => e.id === parseInt(id));
+                    if (index !== -1) {
+                        events[index] = { ...events[index], ...eventData };
+                    }
+                } else {
+                    // Add new event
+                    const newId = events.length > 0 ? Math.max(...events.map(e => e.id)) + 1 : 1;
+                    events.push({ id: newId, ...eventData });
+                }
+
+                localStorage.setItem('events', JSON.stringify(events));
+                loadEvents();
+                closeEventModal();
+            });
+
+            // Cancel event edit
+            cancelEvent.addEventListener('click', closeEventModal);
+
+            // Add event button
+            addEventBtn.addEventListener('click', () => openEventModal());
+
+            // Update statistics
+            function updateStatistics(events) {
+                const total = events.length;
+                const upcoming = events.filter(e => new Date(e.date) > new Date() && e.status !== 'Cancelled').length;
+                const totalRevenue = events.reduce((sum, event) => sum + (event.budget || 0), 0);
+                const avgBudget = total > 0 ? (totalRevenue / total).toFixed(2) : 0;
+
+                totalEventsEl.textContent = total;
+                upcomingEventsEl.textContent = upcoming;
+                totalRevenueEl.textContent = `$${totalRevenue.toFixed(2)}`;
+                avgBudgetEl.textContent = `$${avgBudget}`;
+            }
+
+            // Filter events
+            function filterEvents() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const statusValue = statusFilter.value;
+                const typeValue = typeFilter.value;
+
+                const allEvents = JSON.parse(localStorage.getItem('events')) || [];
+                const filtered = allEvents.filter(event => {
+                    const matchesSearch = event.name.toLowerCase().includes(searchTerm) ||
+                                         event.location.toLowerCase().includes(searchTerm);
+                    const matchesStatus = !statusValue || event.status === statusValue;
+                    const matchesType = !typeValue || event.type === typeValue;
+
+                    return matchesSearch && matchesStatus && matchesType;
+                });
+
+                loadEvents(filtered);
+            }
+
+            // Event listeners
+            searchInput.addEventListener('input', filterEvents);
+            statusFilter.addEventListener('change', filterEvents);
+            typeFilter.addEventListener('change', filterEvents);
+
+            // Initial load
+            loadEvents();
+        });
+    </script>
+
+</body>
+</html>

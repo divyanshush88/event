@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - EventFlow</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800 antialiased">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <a href="index.html" class="text-2xl font-bold text-blue-600">EventFlow</a>
+
+                <!-- Navigation -->
+                <div class="flex space-x-4">
+                    <a href="index.html" class="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition duration-300">
+                        Back to Home
+                    </a>
+                    <a href="customers.html" class="px-4 py-2 bg-gray-600 text-white rounded-lg font-medium hover:bg-gray-700 transition duration-300">
+                        Customers
+                    </a>
+                    <a href="staff.html" class="px-4 py-2 bg-gray-600 text-white rounded-lg font-medium hover:bg-gray-700 transition duration-300">
+                        Staff
+                    </a>
+                    <a href="events.html" class="px-4 py-2 bg-gray-600 text-white rounded-lg font-medium hover:bg-gray-700 transition duration-300">
+                        Events
+                    </a>
+                </div>
+                <!-- Populate Sample Data -->
+                <button id="populate-data" class="px-4 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition duration-300 ml-4">
+                    Populate Sample Data
+                </button>
+                <!-- Logout -->
+                <button id="logout-btn" class="px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition duration-300 ml-4 hidden">
+                    Logout
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <h1 class="text-4xl font-extrabold text-gray-900 mb-8">Admin Dashboard</h1>
+
+        <!-- Statistics Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Total Inquiries</h3>
+                <p class="text-3xl font-bold text-blue-600" id="total-inquiries">0</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">New</h3>
+                <p class="text-3xl font-bold text-green-600" id="new-inquiries">0</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">In Progress</h3>
+                <p class="text-3xl font-bold text-yellow-600" id="in-progress-inquiries">0</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Total Payments</h3>
+                <p class="text-3xl font-bold text-purple-600" id="total-payments">$0</p>
+            </div>
+        </div>
+
+        <!-- Status Distribution Chart -->
+        <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Inquiry Status Distribution</h3>
+            <canvas id="status-chart" width="400" height="200"></canvas>
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label for="search-input" class="block text-sm font-medium text-gray-700">Search</label>
+                    <input type="text" id="search-input" placeholder="Search by name or email" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                    <label for="status-filter" class="block text-sm font-medium text-gray-700">Status</label>
+                    <select id="status-filter" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All Statuses</option>
+                        <option>New</option>
+                        <option>In Progress</option>
+                        <option>Completed</option>
+                        <option>Cancelled</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="event-filter" class="block text-sm font-medium text-gray-700">Event Type</label>
+                    <select id="event-filter" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All Types</option>
+                        <option>Corporate</option>
+                        <option>Wedding</option>
+                        <option>Private Party</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <button id="export-csv" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">Export to CSV</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bulk Actions -->
+        <div class="bg-white p-4 rounded-lg shadow-md mb-8">
+            <div class="flex justify-between items-center">
+                <div>
+                    <button id="select-all" class="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700">Select All</button>
+                    <button id="bulk-delete" class="ml-4 px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 hidden">Delete Selected</button>
+                    <select id="bulk-status" class="ml-4 px-3 py-2 border border-gray-300 rounded-md hidden">
+                        <option value="">Change Status</option>
+                        <option>New</option>
+                        <option>In Progress</option>
+                        <option>Completed</option>
+                        <option>Cancelled</option>
+                    </select>
+                    <button id="apply-bulk-status" class="ml-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 hidden">Apply</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inquiries Table -->
+        <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+            <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
+                <h2 class="text-xl font-semibold text-gray-900">Event Inquiries</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200" id="inquiries-table">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <input type="checkbox" id="select-all-checkbox" class="rounded">
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Event Type</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Message</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Assigned Staff</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200" id="inquiries-body">
+                        <!-- Inquiries will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- No Inquiries Message -->
+        <div id="no-inquiries" class="hidden text-center py-12">
+            <p class="text-gray-500 text-lg">No inquiries yet. Check back later!</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p>&copy; 2025 EventFlow. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Admin Login</h3>
+                <form id="login-form">
+                    <div class="mb-4">
+                        <label for="login-password" class="block text-sm font-medium text-gray-700">Password</label>
+                        <input type="password" id="login-password" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="Enter admin password">
+                    </div>
+                    <div class="flex justify-end space-x-4">
+                        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">Login</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="edit-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Edit Inquiry</h3>
+                <form id="edit-form">
+                    <input type="hidden" id="edit-id">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label for="edit-name" class="block text-sm font-medium text-gray-700">Name</label>
+                            <input type="text" id="edit-name" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="edit-email" class="block text-sm font-medium text-gray-700">Email</label>
+                            <input type="email" id="edit-email" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label for="edit-phone" class="block text-sm font-medium text-gray-700">Phone</label>
+                            <input type="tel" id="edit-phone" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="edit-event-type" class="block text-sm font-medium text-gray-700">Event Type</label>
+                            <select id="edit-event-type" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                <option>Corporate</option>
+                                <option>Wedding</option>
+                                <option>Private Party</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="edit-message" class="block text-sm font-medium text-gray-700">Message</label>
+                        <textarea id="edit-message" rows="4" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                    </div>
+                    <div class="mb-4">
+                        <label for="edit-status" class="block text-sm font-medium text-gray-700">Status</label>
+                        <select id="edit-status" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            <option>New</option>
+                            <option>In Progress</option>
+                            <option>Completed</option>
+                            <option>Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="flex justify-end space-x-4">
+                        <button type="button" id="cancel-edit" class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400">Cancel</button>
+                        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const inquiriesBody = document.getElementById('inquiries-body');
+            const noInquiries = document.getElementById('no-inquiries');
+            const editModal = document.getElementById('edit-modal');
+            const editForm = document.getElementById('edit-form');
+            const cancelEdit = document.getElementById('cancel-edit');
+            const loginModal = document.getElementById('login-modal');
+            const loginForm = document.getElementById('login-form');
+            const logoutBtn = document.getElementById('logout-btn');
+            const mainContent = document.querySelector('main');
+            const header = document.querySelector('header');
+            const footer = document.querySelector('footer');
+
+            // New elements
+            const totalInquiriesEl = document.getElementById('total-inquiries');
+            const newInquiriesEl = document.getElementById('new-inquiries');
+            const inProgressInquiriesEl = document.getElementById('in-progress-inquiries');
+            const totalPaymentsEl = document.getElementById('total-payments');
+            const searchInput = document.getElementById('search-input');
+            const statusFilter = document.getElementById('status-filter');
+            const eventFilter = document.getElementById('event-filter');
+            const exportCsvBtn = document.getElementById('export-csv');
+            const selectAllBtn = document.getElementById('select-all');
+            const selectAllCheckbox = document.getElementById('select-all-checkbox');
+            const bulkDeleteBtn = document.getElementById('bulk-delete');
+            const bulkStatusSelect = document.getElementById('bulk-status');
+            const applyBulkStatusBtn = document.getElementById('apply-bulk-status');
+
+            let statusChart = null;
+
+            // Authentication functions
+            function checkAuthentication() {
+                return sessionStorage.getItem('adminAuthenticated') === 'true';
+            }
+
+            function showLogin() {
+                mainContent.style.display = 'none';
+                header.style.display = 'none';
+                footer.style.display = 'none';
+                loginModal.classList.remove('hidden');
+            }
+
+            function showDashboard() {
+                mainContent.style.display = 'block';
+                header.style.display = 'block';
+                footer.style.display = 'block';
+                loginModal.classList.add('hidden');
+                logoutBtn.classList.remove('hidden');
+            }
+
+            function logout() {
+                sessionStorage.removeItem('adminAuthenticated');
+                location.reload();
+            }
+
+            // Check authentication on load
+            if (!checkAuthentication()) {
+                showLogin();
+            } else {
+                showDashboard();
+            }
+
+            // Login form submission
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const password = document.getElementById('login-password').value;
+                if (password === 'admin123') {
+                    sessionStorage.setItem('adminAuthenticated', 'true');
+                    showDashboard();
+                } else {
+                    alert('Incorrect password. Please try again.');
+                }
+                document.getElementById('login-password').value = '';
+            });
+
+            // Logout button
+            logoutBtn.addEventListener('click', logout);
+
+            // Load inquiries from localStorage
+            function loadInquiries(filterInquiries = null) {
+                const allInquiries = JSON.parse(localStorage.getItem('eventInquiries')) || [];
+                const customers = JSON.parse(localStorage.getItem('customers')) || [];
+                const staff = JSON.parse(localStorage.getItem('staff')) || [];
+                const events = JSON.parse(localStorage.getItem('events')) || [];
+                const inquiries = filterInquiries || allInquiries;
+                inquiriesBody.innerHTML = '';
+
+                if (inquiries.length === 0) {
+                    noInquiries.classList.remove('hidden');
+                    return;
+                }
+
+                noInquiries.classList.add('hidden');
+
+                inquiries.forEach(inquiry => {
+                    const customer = customers.find(c => c.id === inquiry.customerId);
+                    const assignedStaff = staff.find(s => s.id === inquiry.staffId);
+                    const event = events.find(e => e.id === inquiry.eventId);
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <input type="checkbox" class="row-checkbox rounded" data-id="${inquiry.id}">
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                            <a href="customers.html?id=${inquiry.customerId}" class="text-blue-600 hover:underline">${inquiry.name}</a>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${inquiry.email}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${inquiry.phone || 'N/A'}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <a href="events.html?id=${inquiry.eventId}" class="text-blue-600 hover:underline">${inquiry.eventType}</a>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-500 max-w-xs truncate" title="${inquiry.message}">${inquiry.message}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusClass(inquiry.status)}">
+                                ${inquiry.status}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <a href="staff.html?id=${inquiry.staffId}" class="text-blue-600 hover:underline">${assignedStaff ? assignedStaff.name : 'Unassigned'}</a>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${new Date(inquiry.timestamp).toLocaleDateString()}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <button class="text-blue-600 hover:text-blue-900 edit-btn" data-id="${inquiry.id}">Edit</button>
+                            <button class="ml-4 text-green-600 hover:text-green-900 contact-btn" data-id="${inquiry.id}" data-email="${inquiry.email}">Contact</button>
+                            <button class="ml-4 text-red-600 hover:text-red-900 delete-btn" data-id="${inquiry.id}">Delete</button>
+                        </td>
+                    `;
+                    inquiriesBody.appendChild(row);
+                });
+
+                // Add event listeners for edit, contact, and delete buttons
+                document.querySelectorAll('.edit-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = parseInt(e.target.dataset.id);
+                        openEditModal(id);
+                    });
+                });
+
+                document.querySelectorAll('.contact-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const email = e.target.dataset.email;
+                        const inquiryId = e.target.dataset.id;
+                        contactCustomer(email, inquiryId);
+                    });
+                });
+
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = parseInt(e.target.dataset.id);
+                        deleteInquiry(id);
+                    });
+                });
+
+                // Update statistics and chart
+                updateStatistics(allInquiries);
+                updateChart(allInquiries);
+            }
+
+            // Get status class for styling
+            function getStatusClass(status) {
+                switch (status) {
+                    case 'New': return 'bg-green-100 text-green-800';
+                    case 'In Progress': return 'bg-yellow-100 text-yellow-800';
+                    case 'Completed': return 'bg-blue-100 text-blue-800';
+                    case 'Cancelled': return 'bg-red-100 text-red-800';
+                    default: return 'bg-gray-100 text-gray-800';
+                }
+            }
+
+            // Open edit modal
+            function openEditModal(id) {
+                const inquiries = JSON.parse(localStorage.getItem('eventInquiries')) || [];
+                const inquiry = inquiries.find(i => i.id === id);
+
+                if (inquiry) {
+                    document.getElementById('edit-id').value = inquiry.id;
+                    document.getElementById('edit-name').value = inquiry.name;
+                    document.getElementById('edit-email').value = inquiry.email;
+                    document.getElementById('edit-phone').value = inquiry.phone || '';
+                    document.getElementById('edit-event-type').value = inquiry.eventType;
+                    document.getElementById('edit-message').value = inquiry.message;
+                    document.getElementById('edit-status').value = inquiry.status;
+
+                    editModal.classList.remove('hidden');
+                }
+            }
+
+            // Close edit modal
+            function closeEditModal() {
+                editModal.classList.add('hidden');
+            }
+
+            // Delete inquiry
+            function deleteInquiry(id) {
+                if (confirm('Are you sure you want to delete this inquiry?')) {
+                    let inquiries = JSON.parse(localStorage.getItem('eventInquiries')) || [];
+                    inquiries = inquiries.filter(i => i.id !== id);
+                    localStorage.setItem('eventInquiries', JSON.stringify(inquiries));
+                    loadInquiries();
+                }
+            }
+
+            // Edit form submission
+            editForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const id = parseInt(document.getElementById('edit-id').value);
+                let inquiries = JSON.parse(localStorage.getItem('eventInquiries')) || [];
+                const index = inquiries.findIndex(i => i.id === id);
+
+                if (index !== -1) {
+                    inquiries[index] = {
+                        ...inquiries[index],
+                        name: document.getElementById('edit-name').value,
+                        email: document.getElementById('edit-email').value,
+                        phone: document.getElementById('edit-phone').value,
+                        eventType: document.getElementById('edit-event-type').value,
+                        message: document.getElementById('edit-message').value,
+                        status: document.getElementById('edit-status').value
+                    };
+
+                    localStorage.setItem('eventInquiries', JSON.stringify(inquiries));
+                    loadInquiries();
+                    closeEditModal();
+                }
+            });
+
+            // Cancel edit
+            cancelEdit.addEventListener('click', closeEditModal);
+
+            // Contact customer function
+            function contactCustomer(email, inquiryId) {
+                const inquiries = JSON.parse(localStorage.getItem('eventInquiries')) || [];
+                const inquiry = inquiries.find(i => i.id === parseInt(inquiryId));
+
+                if (!inquiry) {
+                    alert('Inquiry not found.');
+                    return;
+                }
+
+                const subject = encodeURIComponent('EventFlow - Your Event Inquiry Report');
+
+                const reportDate = new Date().toLocaleDateString();
+                const inquiryDate = new Date(inquiry.timestamp).toLocaleDateString();
+
+                const body = encodeURIComponent(`Dear ${inquiry.name},
+
+Thank you for your interest in EventFlow! Below is your comprehensive event inquiry report:
+
+================================================================================
+                            EVENT INQUIRY REPORT
+================================================================================
+
+Report Generated: ${reportDate}
+Inquiry ID: ${inquiry.id}
+
+CUSTOMER INFORMATION
+-------------------
+Name: ${inquiry.name}
+Email: ${inquiry.email}
+Phone: ${inquiry.phone || 'Not provided'}
+
+EVENT DETAILS
+-------------
+Event Type: ${inquiry.eventType}
+Inquiry Date: ${inquiryDate}
+Current Status: ${inquiry.status}
+
+MESSAGE
+-------
+${inquiry.message}
+
+PAYMENT INFORMATION
+-------------------
+Estimated Budget: $${(inquiry.payment || 0).toFixed(2)}
+
+PAYMENT QR CODE
+---------------
+image attached with payment QR code for your convenience.
+<img src="qr/qr.jpg" alt="Payment QR Code" />
+
+PAYMENT DETAILS
+
+STATUS HISTORY
+--------------
+- Inquiry received on ${inquiryDate}
+- Current status: ${inquiry.status}
+
+NEXT STEPS
+----------
+We appreciate your inquiry and are working diligently to provide you with the best event planning services. Our team will review your requirements and contact you within 24-48 hours with a detailed proposal and next steps.
+
+If you have any questions or need to update any information in this report, please don't hesitate to reply to this email.
+
+================================================================================
+
+Best regards,
+EventFlow Team
+Professional Event Planning Services
+
+Contact Information:
+Email: eventflow@example.com
+Phone: (555) 123-4567
+Website: www.eventflow.com
+
+Thank you for choosing EventFlow for your event planning needs!`);
+
+                const mailtoLink = `mailto:${email}?subject=${subject}&body=${body}`;
+                window.open(mailtoLink, '_blank');
+            }
+
+            // Update statistics
+            function updateStatistics(inquiries) {
+                const total = inquiries.length;
+                const newCount = inquiries.filter(i => i.status === 'New').length;
+                const inProgressCount = inquiries.filter(i => i.status === 'In Progress').length;
+                const totalPayments = inquiries.reduce((sum, i) => sum + (i.payment || 0), 0);
+
+                totalInquiriesEl.textContent = total;
+                newInquiriesEl.textContent = newCount;
+                inProgressInquiriesEl.textContent = inProgressCount;
+                totalPaymentsEl.textContent = `$${totalPayments.toFixed(2)}`;
+            }
+
+            // Update chart
+            function updateChart(inquiries) {
+                const statusCounts = {
+                    'New': 0,
+                    'In Progress': 0,
+                    'Completed': 0,
+                    'Cancelled': 0
+                };
+
+                inquiries.forEach(inquiry => {
+                    if (statusCounts.hasOwnProperty(inquiry.status)) {
+                        statusCounts[inquiry.status]++;
+                    }
+                });
+
+                const ctx = document.getElementById('status-chart').getContext('2d');
+
+                if (statusChart) {
+                    statusChart.destroy();
+                }
+
+                statusChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(statusCounts),
+                        datasets: [{
+                            data: Object.values(statusCounts),
+                            backgroundColor: [
+                                '#10B981', // New - green
+                                '#F59E0B', // In Progress - yellow
+                                '#3B82F6', // Completed - blue
+                                '#EF4444'  // Cancelled - red
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Filter inquiries
+            function filterInquiries() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const statusValue = statusFilter.value;
+                const eventValue = eventFilter.value;
+
+                const allInquiries = JSON.parse(localStorage.getItem('eventInquiries')) || [];
+                const filtered = allInquiries.filter(inquiry => {
+                    const matchesSearch = inquiry.name.toLowerCase().includes(searchTerm) ||
+                                         inquiry.email.toLowerCase().includes(searchTerm);
+                    const matchesStatus = !statusValue || inquiry.status === statusValue;
+                    const matchesEvent = !eventValue || inquiry.eventType === eventValue;
+
+                    return matchesSearch && matchesStatus && matchesEvent;
+                });
+
+                loadInquiries(filtered);
+            }
+
+            // Export to CSV
+            function exportToCSV() {
+                const inquiries = JSON.parse(localStorage.getItem('eventInquiries')) || [];
+                if (inquiries.length === 0) {
+                    alert('No inquiries to export.');
+                    return;
+                }
+
+                const headers = ['Name', 'Email', 'Phone', 'Event Type', 'Message', 'Status', 'Date'];
+                const csvContent = [
+                    headers.join(','),
+                    ...inquiries.map(inquiry => [
+                        `"${inquiry.name}"`,
+                        `"${inquiry.email}"`,
+                        `"${inquiry.phone || ''}"`,
+                        `"${inquiry.eventType}"`,
+                        `"${inquiry.message.replace(/"/g, '""')}"`,
+                        `"${inquiry.status}"`,
+                        `"${new Date(inquiry.timestamp).toLocaleDateString()}"`
+                    ].join(','))
+                ].join('\n');
+
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                const url = URL.createObjectURL(blob);
+                link.setAttribute('href', url);
+                link.setAttribute('download', 'event_inquiries.csv');
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+
+            // Bulk delete
+            function bulkDelete() {
+                const selectedIds = Array.from(document.querySelectorAll('.row-checkbox:checked')).map(cb => parseInt(cb.dataset.id));
+                if (selectedIds.length === 0) {
+                    alert('Please select inquiries to delete.');
+                    return;
+                }
+
+                if (confirm(`Are you sure you want to delete ${selectedIds.length} inquiry(ies)?`)) {
+                    let inquiries = JSON.parse(localStorage.getItem('eventInquiries')) || [];
+                    inquiries = inquiries.filter(i => !selectedIds.includes(i.id));
+                    localStorage.setItem('eventInquiries', JSON.stringify(inquiries));
+                    loadInquiries();
+                    toggleBulkActions();
+                }
+            }
+
+            // Apply bulk status change
+            function applyBulkStatus() {
+                const selectedIds = Array.from(document.querySelectorAll('.row-checkbox:checked')).map(cb => parseInt(cb.dataset.id));
+                const newStatus = bulkStatusSelect.value;
+
+                if (selectedIds.length === 0 || !newStatus) {
+                    alert('Please select inquiries and a status.');
+                    return;
+                }
+
+                let inquiries = JSON.parse(localStorage.getItem('eventInquiries')) || [];
+                inquiries = inquiries.map(inquiry => {
+                    if (selectedIds.includes(inquiry.id)) {
+                        return { ...inquiry, status: newStatus };
+                    }
+                    return inquiry;
+                });
+
+                localStorage.setItem('eventInquiries', JSON.stringify(inquiries));
+                loadInquiries();
+                toggleBulkActions();
+            }
+
+            // Toggle bulk actions visibility
+            function toggleBulkActions() {
+                const checkedBoxes = document.querySelectorAll('.row-checkbox:checked');
+                const hasSelections = checkedBoxes.length > 0;
+
+                bulkDeleteBtn.classList.toggle('hidden', !hasSelections);
+                bulkStatusSelect.classList.toggle('hidden', !hasSelections);
+                applyBulkStatusBtn.classList.toggle('hidden', !hasSelections);
+            }
+
+            // Select all functionality
+            function selectAll() {
+                const checkboxes = document.querySelectorAll('.row-checkbox');
+                const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+
+                checkboxes.forEach(cb => cb.checked = !allChecked);
+                selectAllCheckbox.checked = !allChecked;
+                toggleBulkActions();
+            }
+
+            // Event listeners
+            searchInput.addEventListener('input', filterInquiries);
+            statusFilter.addEventListener('change', filterInquiries);
+            eventFilter.addEventListener('change', filterInquiries);
+            exportCsvBtn.addEventListener('click', exportToCSV);
+            selectAllBtn.addEventListener('click', selectAll);
+            selectAllCheckbox.addEventListener('change', () => {
+                const checkboxes = document.querySelectorAll('.row-checkbox');
+                checkboxes.forEach(cb => cb.checked = selectAllCheckbox.checked);
+                toggleBulkActions();
+            });
+            bulkDeleteBtn.addEventListener('click', bulkDelete);
+            applyBulkStatusBtn.addEventListener('click', applyBulkStatus);
+
+            // Row checkbox change listener
+            document.addEventListener('change', (e) => {
+                if (e.target.classList.contains('row-checkbox')) {
+                    toggleBulkActions();
+                }
+            });
+
+            // Populate sample data
+            function populateSampleData() {
+                // Sample customers
+                const sampleCustomers = [
+                    { id: 1, name: 'John Smith', email: 'john.smith@email.com', phone: '555-0101', address: '123 Main St, City, State', notes: 'VIP customer' },
+                    { id: 2, name: 'Sarah Johnson', email: 'sarah.j@email.com', phone: '555-0102', address: '456 Oak Ave, City, State', notes: 'Bride' },
+                    { id: 3, name: 'Mike Davis', email: 'mike.davis@email.com', phone: '555-0103', address: '789 Pine Rd, City, State', notes: 'Father of birthday girl' },
+                    { id: 4, name: 'Emily Chen', email: 'emily.chen@email.com', phone: '555-0104', address: '321 Elm St, City, State', notes: 'CEO' },
+                    { id: 5, name: 'David Wilson', email: 'david.wilson@email.com', phone: '555-0105', address: '654 Maple Dr, City, State', notes: 'Groom' },
+                    { id: 6, name: 'Lisa Brown', email: 'lisa.brown@email.com', phone: '555-0106', address: '987 Cedar Ln, City, State', notes: 'Event organizer' },
+                    { id: 7, name: 'Robert Taylor', email: 'robert.taylor@email.com', phone: '555-0107', address: '147 Birch St, City, State', notes: 'Anniversary celebrant' },
+                    { id: 8, name: 'Anna Martinez', email: 'anna.martinez@email.com', phone: '555-0108', address: '258 Spruce Ave, City, State', notes: 'HR Manager' }
+                ];
+
+                // Sample staff
+                const sampleStaff = [
+                    { id: 1, name: 'Sarah Johnson', role: 'CEO', email: 'sarah.ceo@eventflow.com', phone: '555-1001', department: 'Management' },
+                    { id: 2, name: 'Michael Chen', role: 'Event Director', email: 'michael@eventflow.com', phone: '555-1002', department: 'Operations' },
+                    { id: 3, name: 'Emma Rodriguez', role: 'Wedding Planner', email: 'emma@eventflow.com', phone: '555-1003', department: 'Planning' },
+                    { id: 4, name: 'James Wilson', role: 'Corporate Events Manager', email: 'james@eventflow.com', phone: '555-1004', department: 'Corporate' },
+                    { id: 5, name: 'Lisa Park', role: 'Party Coordinator', email: 'lisa@eventflow.com', phone: '555-1005', department: 'Private Events' }
+                ];
+
+                // Sample events
+                const sampleEvents = [
+                    { id: 1, name: 'Corporate Retreat', type: 'Corporate', date: '2025-03-15', location: 'Mountain Resort', budget: 2500, status: 'Planning', customerId: 1, staffId: 4 },
+                    { id: 2, name: 'Johnson Wedding', type: 'Wedding', date: '2025-06-20', location: 'Garden Venue', budget: 5000, status: 'In Progress', customerId: 2, staffId: 3 },
+                    { id: 3, name: 'Birthday Party', type: 'Private Party', date: '2025-01-10', location: 'Community Center', budget: 800, status: 'Completed', customerId: 3, staffId: 5 },
+                    { id: 4, name: 'Product Launch', type: 'Corporate', date: '2025-04-05', location: 'Convention Center', budget: 3500, status: 'Planning', customerId: 4, staffId: 4 },
+                    { id: 5, name: 'Wilson Wedding', type: 'Wedding', date: '2025-08-15', location: 'Beach Resort', budget: 3000, status: 'In Progress', customerId: 5, staffId: 3 },
+                    { id: 6, name: 'Charity Fundraiser', type: 'Other', date: '2025-02-28', location: 'Hotel Ballroom', budget: 0, status: 'Cancelled', customerId: 6, staffId: 2 },
+                    { id: 7, name: 'Anniversary Celebration', type: 'Private Party', date: '2025-01-25', location: 'Restaurant', budget: 1200, status: 'Completed', customerId: 7, staffId: 5 },
+                    { id: 8, name: 'Team Building', type: 'Corporate', date: '2025-05-10', location: 'Adventure Park', budget: 1500, status: 'Planning', customerId: 8, staffId: 4 }
+                ];
+
+                const sampleInquiries = [
+                    {
+                        id: 1,
+                        name: 'John Smith',
+                        email: 'john.smith@email.com',
+                        phone: '555-0101',
+                        eventType: 'Corporate',
+                        message: 'Planning a company retreat for 50 employees. Need full event coordination.',
+                        status: 'New',
+                        timestamp: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+                        payment: 2500.00,
+                        customerId: 1,
+                        staffId: 4,
+                        eventId: 1
+                    },
+                    {
+                        id: 2,
+                        name: 'Sarah Johnson',
+                        email: 'sarah.j@email.com',
+                        phone: '555-0102',
+                        eventType: 'Wedding',
+                        message: 'Looking for wedding planning services for 150 guests.',
+                        status: 'In Progress',
+                        timestamp: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+                        payment: 5000.00,
+                        customerId: 2,
+                        staffId: 3,
+                        eventId: 2
+                    },
+                    {
+                        id: 3,
+                        name: 'Mike Davis',
+                        email: 'mike.davis@email.com',
+                        phone: '555-0103',
+                        eventType: 'Private Party',
+                        message: 'Birthday party for my daughter, 30 kids expected.',
+                        status: 'Completed',
+                        timestamp: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
+                        payment: 800.00,
+                        customerId: 3,
+                        staffId: 5,
+                        eventId: 3
+                    },
+                    {
+                        id: 4,
+                        name: 'Emily Chen',
+                        email: 'emily.chen@email.com',
+                        phone: '555-0104',
+                        eventType: 'Corporate',
+                        message: 'Product launch event for our new software.',
+                        status: 'New',
+                        timestamp: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+                        payment: 3500.00,
+                        customerId: 4,
+                        staffId: 4,
+                        eventId: 4
+                    },
+                    {
+                        id: 5,
+                        name: 'David Wilson',
+                        email: 'david.wilson@email.com',
+                        phone: '555-0105',
+                        eventType: 'Wedding',
+                        message: 'Small intimate wedding for 75 guests.',
+                        status: 'In Progress',
+                        timestamp: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+                        payment: 3000.00,
+                        customerId: 5,
+                        staffId: 3,
+                        eventId: 5
+                    },
+                    {
+                        id: 6,
+                        name: 'Lisa Brown',
+                        email: 'lisa.brown@email.com',
+                        phone: '555-0106',
+                        eventType: 'Other',
+                        message: 'Charity fundraiser event.',
+                        status: 'Cancelled',
+                        timestamp: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString(),
+                        payment: 0.00,
+                        customerId: 6,
+                        staffId: 2,
+                        eventId: 6
+                    },
+                    {
+                        id: 7,
+                        name: 'Robert Taylor',
+                        email: 'robert.taylor@email.com',
+                        phone: '555-0107',
+                        eventType: 'Private Party',
+                        message: 'Anniversary celebration for 40 guests.',
+                        status: 'Completed',
+                        timestamp: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000).toISOString(),
+                        payment: 1200.00,
+                        customerId: 7,
+                        staffId: 5,
+                        eventId: 7
+                    },
+                    {
+                        id: 8,
+                        name: 'Anna Martinez',
+                        email: 'anna.martinez@email.com',
+                        phone: '555-0108',
+                        eventType: 'Corporate',
+                        message: 'Team building event for 25 employees.',
+                        status: 'New',
+                        timestamp: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+                        payment: 1500.00,
+                        customerId: 8,
+                        staffId: 4,
+                        eventId: 8
+                    }
+                ];
+
+                localStorage.setItem('customers', JSON.stringify(sampleCustomers));
+                localStorage.setItem('staff', JSON.stringify(sampleStaff));
+                localStorage.setItem('events', JSON.stringify(sampleEvents));
+                localStorage.setItem('eventInquiries', JSON.stringify(sampleInquiries));
+                loadInquiries();
+                alert('Sample data with relations populated successfully!');
+            }
+
+            // Event listener for populate data button
+            document.getElementById('populate-data').addEventListener('click', populateSampleData);
+
+            // Initial load
+            loadInquiries();
+        });
+    </script>
+
+</body>
+</html>
